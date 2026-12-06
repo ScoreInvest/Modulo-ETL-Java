@@ -10,7 +10,7 @@ public class Conexao {
         MysqlDataSource dataSource = new MysqlDataSource();
 
         dataSource.setURL(
-                "jdbc:mysql://localhost:3306/scoreinvest"
+                "jdbc:mysql://ctr-userdata:3306/scoreinvest"
         );
 
         dataSource.setUser("dba");
