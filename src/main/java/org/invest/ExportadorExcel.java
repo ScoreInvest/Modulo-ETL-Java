@@ -203,7 +203,7 @@ public void processarArquivo(
             java.sql.PreparedStatement inserir =
                     conexao.prepareStatement(insercao)
     ) {
-        LeitorExcelStreaming.percorrer(caminho, linha -> {
+        LeitorExcel.percorrer(caminho, linha -> {
             contadores[0]++;
 
             try {
@@ -311,7 +311,61 @@ public void processarArquivo(
             "Linhas analisadas: " + contadores[0]
                     + " | Repetidas no arquivo: " + contadores[3]
     );
+
+    notificarConclusao(
+            contadores[0],
+            contadores[1],
+            contadores[3]
+    );
 }
+
+    private void notificarConclusao(
+            int lidas,
+            int novas,
+            int repetidas
+    ) {
+        try {
+            String sql = """
+                SELECT DISTINCT TRIM(n.canal) AS canal
+                FROM user_core.configuracao_notificacao n
+                JOIN user_core.usuario u
+                    ON u.id_usuario = n.id_usuario
+                JOIN user_core.empresa e
+                    ON e.id_empresa = u.id_empresa
+                WHERE n.tipo_alerta = 'EXECUCAO_ETL'
+                  AND n.ativo = 1
+                  AND u.ativo = 1
+                  AND e.ativo = 1
+                  AND TRIM(n.canal) <> ''
+                ORDER BY canal
+                """;
+
+            java.util.List<String> canais =
+                    jdbcTemplate.queryForList(sql, String.class);
+
+            if (canais.isEmpty()) {
+                System.out.println(
+                        "Nenhuma configuração de notificação ativa."
+                );
+                return;
+            }
+
+            String mensagem = "ScoreInvest — Verificação concluída"
+                    + "\nCanais informados nas configurações: "
+                    + String.join(", ", canais)
+                    + "\nLinhas analisadas: " + lidas
+                    + "\nNovas cotações encontradas: " + novas
+                    + "\nRepetidas no arquivo: " + repetidas;
+
+            new NotificadorSlack().enviarMensagem(mensagem);
+
+        } catch (Exception e) {
+            System.err.println(
+                    "Verificação concluída, mas houve falha na notificação: "
+                            + e.getClass().getSimpleName()
+            );
+        }
+    }
 
 }
 

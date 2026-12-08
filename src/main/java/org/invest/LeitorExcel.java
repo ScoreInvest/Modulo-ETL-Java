@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-public class LeitorExcelStreaming {
+public class LeitorExcel {
 
     public static void percorrer(
             String caminho,
