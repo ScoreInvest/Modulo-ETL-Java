@@ -14,8 +14,9 @@ public class S3Provider {
     }
 
     public S3Client getS3Client() {
+        String regiao = System.getenv("AWS_REGION");
         return S3Client.builder()
-                .region(Region.US_EAST_1)
+                .region(regiao == null || regiao.isBlank() ? Region.US_EAST_1 : Region.of(regiao))
                 .credentialsProvider(credentials)
                 .build();
     }

@@ -16,7 +16,6 @@ executar() (
     fi
 
     for arquivo in \
-        "$PASTA/cotacoes.xlsx" \
         /home/ubuntu/scoreinvest-config/.env \
         /home/ubuntu/simbiose-container/.env
     do
@@ -34,8 +33,7 @@ executar() (
         -e DB_PORT=3306 \
         -e DB_USER=root \
         -e TZ=America/Sao_Paulo \
-        --mount "type=bind,source=$PASTA/cotacoes.xlsx,target=/app/cotacoes.xlsx,readonly" \
-        sevenn777/meu_java:v2 \
+        sevenn777/meu_java:v3 \
         java -Xmx1536m -cp "app.jar:dependency/*" \
         org.invest.Main verificar \
         2>&1 | tee -a "$PASTA/logs/atualizacoes.log"
